@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A drawing tool for live reaction–diffusion patterns.">
+  <title>Morphogenesis</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="libraries/p5.min.js"></script>
+   <script defer src="libraries/p5.sound.min.js"></script>
+  <script defer src="smooth.js"></script>
+  <script defer src="simulation.js"></script>
+  <script defer src="sketch.js"></script>
+</head>
+<body>
+  <main class="studio">
+    <header class="masthead">
+      <div class="actions">
+        <button id="run" type="button" aria-pressed="true">Pause</button>
+        <button id="regrow" type="button" title="Reseed within the current boundary">Regrow</button>
+        <button id="reset-boundary" type="button" title="Clear all growth areas and their local guides">Reset boundary</button>
+        <button id="export" type="button" class="primary">Export PNG</button>
+      </div>
+    </header>
+
+    <section id="stage" class="stage" aria-label="Pattern workspace">
+      <div id="artboard" class="artboard"></div>
+      <aside class="tools" aria-label="Drawing tools">
+        <div class="panel-heading">
+          <h2>Draw</h2>
+          <button id="guides" type="button" class="plain" aria-pressed="false" title="Show or hide completed drawing guides">Show guides</button>
+        </div>
+        <div class="tool-list" role="group" aria-label="Active drawing tool">
+          <button type="button" data-mode="boundary" aria-pressed="true"><kbd>1</kbd>Boundary</button>
+          <button type="button" data-mode="direction" aria-pressed="false"><kbd>2</kbd>Direction</button>
+          <button type="button" data-mode="width" aria-pressed="false" title="Hold or drag on the canvas; longer holds make local stripes wider"><kbd>3</kbd>Width</button>
+          <button type="button" data-mode="spacing" aria-pressed="false"><kbd>4</kbd>Spacing</button>
+        </div>
+        <p id="hint" class="hint" role="status" aria-live="polite">Draw a loop to add an area. Existing cells change pattern only where the loop overlaps them.</p>
+      </aside>
+      <div class="canvas-status"><span id="run-dot"></span><span id="canvas-status">Simulation live</span></div>
+    </section>
+
+    <section class="settings" aria-label="Appearance">
+      <label class="preset-setting" for="preset">
+        <span>Pattern</span>
+        <select id="preset">
+          <option value="stripes">Stripes</option>
+          <option value="spots">Spots</option>
+          <option value="coral">Coral</option>
+        </select>
+      </label>
+      <label class="width-setting" for="stripe-width">
+        <span>Stripe width</span>
+        <input type="range" id="stripe-width" min="15" max="85" value="44">
+        <output id="width-value" for="stripe-width">44%</output>
+      </label>
+      <div class="resolution-setting" role="group" aria-label="Simulation resolution">
+        <span>Resolution</span>
+        <button type="button" id="resolution-down" aria-label="Decrease simulation resolution" title="Decrease the simulation grid scale">-</button>
+        <output id="resolution-value" aria-live="polite">2x</output>
+        <button type="button" id="resolution-up" aria-label="Increase simulation resolution" title="Increase the simulation grid scale">+</button>
+        <span id="resolution-dimensions">1096 x 1096</span>
+      </div>
+      <div class="speed-setting" role="group" aria-label="Simulation speed">
+        <span>Speed</span>
+        <button type="button" id="speed-down" aria-label="Decrease simulation speed" title="Run fewer simulation steps per frame">-</button>
+        <output id="speed-value" aria-live="polite">6 steps/frame</output>
+        <button type="button" id="speed-up" aria-label="Increase simulation speed" title="Run more simulation steps per frame">+</button>
+      </div>
+      <div class="colors">
+        <label for="ink"><input id="ink" type="color" value="#ece9dc">Strokes</label>
+        <label for="paper"><input id="paper" type="color" value="#131413">Canvas</label>
+        <button type="button" id="invert" class="plain">Swap colors</button>
+      </div>
+      <div class="image-setting">
+        <input id="image-file" type="file" accept="image/*" hidden>
+        <button type="button" id="upload">Add image</button>
+        <label id="image-opacity-wrap" for="image-opacity" hidden>Opacity <input type="range" id="image-opacity" min="0" max="100" value="65"></label>
+        <button type="button" id="remove-image" class="plain" hidden>Remove</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
