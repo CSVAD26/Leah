@@ -1,32 +1,23 @@
-const BASE_GRID_COLS = 548;
-const BASE_GRID_ROWS = 548;
-const RESOLUTION_SCALES = [1, 1.5, 2, 2.5, 3];
-let simulationScaleIndex = 2;
-let SIMULATION_SCALE = RESOLUTION_SCALES[simulationScaleIndex];
-let GRID_COLS = BASE_GRID_COLS * SIMULATION_SCALE;
-let GRID_ROWS = BASE_GRID_ROWS * SIMULATION_SCALE;
+// The simulation is a square grid; resolution is the number of cells per side.
+const MIN_GRID_SIZE = 548;
+const MAX_GRID_SIZE = 1644;
+const GRID_SIZE_STEP = 274;
+let gridSize = 1096;
 const MIN_STEPS_PER_FRAME = 1;
 const MAX_STEPS_PER_FRAME = 12;
 let stepsPerFrame = 6;
 
-// Brush distances are measured in number of simulation cells.
-const BRUSH_REFERENCE_COLS = BASE_GRID_COLS;
-let BRUSH_SCALE = GRID_COLS / BRUSH_REFERENCE_COLS;
-let BRUSH = createBrush();
-
-function createBrush() {
-  return {
-    directionRadius: 24 * BRUSH_SCALE,
-    widthRadius: 20 * BRUSH_SCALE,
-    spacingMaxRadius: 62 * BRUSH_SCALE,
-    spacingRadiusPerGap: 0.5,
-    pathSampleStep: 3 * BRUSH_SCALE,
-    widthSampleStep: 4 * BRUSH_SCALE,
-    spacingGuideSamples: Math.round(24 * BRUSH_SCALE),
-    minSpacingGap: 0.2 * BRUSH_SCALE,
-    minValidGuideRatio: 0.5,
-  };
-}
+// Brush distances are displayed pixels. Counts and ratios have no distance units.
+const BRUSH = {
+  directionRadius: 24,
+  widthRadius: 20,
+  spacingMaxRadius: 62,
+  pathSampleStep: 3,
+  widthSampleStep: 4,
+  spacingGuideSamples: 48,
+  minSpacingGap: 0.2,
+  minValidGuideRatio: 0.5,
+};
 const WIDTH_HOLD = {
   initialAmount: 0.04,
   growthPerSecond: 0.256,
@@ -71,14 +62,14 @@ function setup() {
   toolButtons = document.querySelectorAll('[data-mode]');
   pixelDensity(1);
   const size = fitCanvas();
-  canvas = createCanvas(size.w, size.h);
+  canvas = createCanvas(size, size);
   canvas.parent(artboard);
   canvas.elt.setAttribute('aria-label', 'Reaction–diffusion drawing surface');
   frameRate(60);
 
   initializePatternBuffer();
 
-  simulation = new ReactionDiffusion(GRID_COLS, GRID_ROWS);
+  simulation = new ReactionDiffusion(gridSize, gridSize);
   startExample();
   setupInterface();
   canvas.elt.addEventListener('pointerdown', beginStroke);
@@ -97,11 +88,11 @@ function startExample() {
     [.51,.53], [.40,.57], [.30,.56], [.24,.61], [.22,.69], [.27,.76],
     [.38,.80], [.49,.77], [.57,.78], [.65,.87], [.76,.91], [.88,.84],
     [.94,.74], [.92,.63], [.96,.52], [.99,.40],
-  ].map(([x, y]) => ({ x: x * GRID_COLS, y: y * GRID_ROWS }));
+  ].map(([x, y]) => ({ x: x * gridSize, y: y * gridSize }));
   boundaries = [smoothClosedOutline(shape)];
   simulation.addBoundary(boundaries[0], pattern);
   simulation.regrow();
-  for (let step = 0; step < BASE_GRID_COLS; step++) simulation.step();
+  for (let step = 0; step < 548; step++) simulation.step();
 }
 
 function smoothClosedOutline(points) {
@@ -116,16 +107,15 @@ function smoothClosedOutline(points) {
 }
 
 function fitCanvas() {
-  const scale = Math.min(stage.clientWidth / GRID_COLS, stage.clientHeight / GRID_ROWS);
-  return { w: Math.max(1, Math.floor(GRID_COLS * scale)), h: Math.max(1, Math.floor(GRID_ROWS * scale)) };
+  return Math.max(1, Math.floor(Math.min(stage.clientWidth, stage.clientHeight)));
 }
 
 function initializePatternBuffer() {
   patternBuffer = document.createElement('canvas');
-  patternBuffer.width = GRID_COLS;
-  patternBuffer.height = GRID_ROWS;
+  patternBuffer.width = gridSize;
+  patternBuffer.height = gridSize;
   patternContext = patternBuffer.getContext('2d');
-  patternPixels = patternContext.createImageData(GRID_COLS, GRID_ROWS);
+  patternPixels = patternContext.createImageData(gridSize, gridSize);
 }
 
 function resampleField(field, source, x, y, target) {
@@ -167,49 +157,38 @@ function resampleSimulation(source, target) {
   target.rebuildDiffusion();
 }
 
-function scaleGuide(points, scaleX, scaleY) {
-  return points.map((point) => ({ x: point.x * scaleX, y: point.y * scaleY }));
+function scaleGuide(points, scale) {
+  return points.map((point) => ({ x: point.x * scale, y: point.y * scale }));
 }
 
-function changeSimulationScale(nextIndex) {
-  const nextScale = RESOLUTION_SCALES[nextIndex];
-  if (nextScale === undefined || nextIndex === simulationScaleIndex) return;
+function changeGridSize(nextSize) {
+  if (nextSize < MIN_GRID_SIZE || nextSize > MAX_GRID_SIZE || nextSize === gridSize) return;
   if (activeStroke) cancelStroke({ pointerId: activeStroke.pointer });
 
-  const previousCols = GRID_COLS;
-  const previousRows = GRID_ROWS;
   const previousSimulation = simulation;
-  simulationScaleIndex = nextIndex;
-  SIMULATION_SCALE = nextScale;
-  GRID_COLS = BASE_GRID_COLS * SIMULATION_SCALE;
-  GRID_ROWS = BASE_GRID_ROWS * SIMULATION_SCALE;
-  BRUSH_SCALE = GRID_COLS / BRUSH_REFERENCE_COLS;
-  BRUSH = createBrush();
+  gridSize = nextSize;
 
-  const resizedSimulation = new ReactionDiffusion(GRID_COLS, GRID_ROWS);
+  const resizedSimulation = new ReactionDiffusion(gridSize, gridSize);
   resampleSimulation(previousSimulation, resizedSimulation);
   simulation = resizedSimulation;
 
-  const scaleX = GRID_COLS / previousCols;
-  const scaleY = GRID_ROWS / previousRows;
-  boundaries = boundaries.map((points) => scaleGuide(points, scaleX, scaleY));
-  directionGuides = directionGuides.map((points) => scaleGuide(points, scaleX, scaleY));
+  const scale = gridSize / previousSimulation.cols;
+  boundaries = boundaries.map((points) => scaleGuide(points, scale));
+  directionGuides = directionGuides.map((points) => scaleGuide(points, scale));
   spacingGuides = spacingGuides.map((pair) => pair.map(
-    (points) => scaleGuide(points, scaleX, scaleY),
+    (points) => scaleGuide(points, scale),
   ));
-  if (firstSpacingGuide) firstSpacingGuide = scaleGuide(firstSpacingGuide, scaleX, scaleY);
+  if (firstSpacingGuide) firstSpacingGuide = scaleGuide(firstSpacingGuide, scale);
 
   initializePatternBuffer();
-  const size = fitCanvas();
-  resizeCanvas(size.w, size.h);
   patternDirty = true;
   updateResolutionControls();
-  setHint(`Resolution changed to ${GRID_COLS} × ${GRID_ROWS}; drawing and guides preserved.`);
+  setHint(`Resolution changed to ${gridSize} × ${gridSize}; drawing and guides preserved.`);
 }
 
 function windowResized() {
   const size = fitCanvas();
-  if (width !== size.w || height !== size.h) resizeCanvas(size.w, size.h);
+  if (width !== size || height !== size) resizeCanvas(size, size);
 }
 
 function draw() {
@@ -227,10 +206,10 @@ function renderPattern() {
   const data = patternPixels.data;
   const { b, region, widthOffset, stride } = simulation;
   const [red, green, blue] = inkRGB;
-  for (let y = 0; y < GRID_ROWS; y++) {
+  for (let y = 0; y < gridSize; y++) {
     let i = (y + 1) * stride + 1;
-    let pixel = y * GRID_COLS * 4;
-    for (let x = 0; x < GRID_COLS; x++, i++, pixel += 4) {
+    let pixel = y * gridSize * 4;
+    for (let x = 0; x < gridSize; x++, i++, pixel += 4) {
       // Map concentration to ink coverage. Width changes the cutoff, not the PDE.
       const localWidth = Math.max(0.15, stripeWidth + widthOffset[i]);
       const threshold = 0.36 - localWidth * 0.25;
@@ -280,12 +259,11 @@ function drawGuides(ctx) {
 
 function drawGuide(ctx, points, color, closed = false, dash = []) {
   if (points.length < 2) return;
-  const xScale = width / GRID_COLS;
-  const yScale = height / GRID_ROWS;
+  const scale = width / gridSize;
   ctx.save();
   ctx.beginPath();
-  ctx.moveTo(points[0].x * xScale, points[0].y * yScale);
-  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x * xScale, points[i].y * yScale);
+  ctx.moveTo(points[0].x * scale, points[0].y * scale);
+  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x * scale, points[i].y * scale);
   if (closed) ctx.closePath();
   ctx.lineWidth = 3;
   ctx.lineJoin = 'round';
@@ -299,12 +277,17 @@ function drawGuide(ctx, points, color, closed = false, dash = []) {
   ctx.restore();
 }
 
+// Paths and simulation fields use grid cells. Convert displayed pixels here.
+function pixelsToCells(pixels) {
+  return pixels * gridSize / width;
+}
+
 // Pointer input stays tied to the artwork, even when its display size changes.
 function gridPoint(event) {
   const rect = canvas.elt.getBoundingClientRect();
   return {
-    x: Math.max(0, Math.min(GRID_COLS, (event.clientX - rect.left) * GRID_COLS / rect.width)),
-    y: Math.max(0, Math.min(GRID_ROWS, (event.clientY - rect.top) * GRID_ROWS / rect.height)),
+    x: Math.max(0, Math.min(gridSize, (event.clientX - rect.left) * gridSize / rect.width)),
+    y: Math.max(0, Math.min(gridSize, (event.clientY - rect.top) * gridSize / rect.height)),
   };
 }
 
@@ -333,29 +316,29 @@ function extendStroke(event) {
 function appendPoint(point) {
   const points = activeStroke.points;
   const previous = points[points.length - 1];
-  if (Math.hypot(point.x - previous.x, point.y - previous.y) >= 1) points.push(point);
+  if (Math.hypot(point.x - previous.x, point.y - previous.y) >= pixelsToCells(1)) points.push(point);
 }
 
 function finishStroke(event) {
   if (activeStroke?.pointer !== event.pointerId) return;
   appendPoint(gridPoint(event));
   const { mode, points } = activeStroke;
-  const length = pathLength(points);
+  const lengthInPixels = pathLength(points) / pixelsToCells(1);
 
-  if (mode === 'boundary' && points.length >= 3 && length >= 12 && simulation.addBoundary(points, pattern)) {
+  if (mode === 'boundary' && points.length >= 3 && lengthInPixels >= 12 && simulation.addBoundary(points, pattern)) {
     boundaries.push(points);
     setHint('Growth area added. New cells use the selected pattern; existing cells change only in the overlap.');
     patternDirty = true;
   } else if (mode === 'boundary') {
     setHint('Draw an outline with enough area for the pattern to grow.');
-  } else if (mode === 'direction' && length >= 5) {
+  } else if (mode === 'direction' && lengthInPixels >= 5) {
     applyDirection(points);
     directionGuides.push(points);
     setHint('Direction applied. Stripes will adjust as the simulation runs.');
   } else if (mode === 'width') {
     paintWidth();
     setHint('Local width applied. Longer holds create thicker strokes; there is no fixed size cap.');
-  } else if (mode === 'spacing' && length >= 8) {
+  } else if (mode === 'spacing' && lengthInPixels >= 8) {
     finishSpacingGuide(points);
   } else {
     setHint('Draw a longer guide to apply this edit.');
@@ -406,12 +389,17 @@ function resamplePath(points, count) {
   return samples;
 }
 
+function sampleStroke(points, stepInPixels) {
+  if (points.length < 2) return points;
+  const count = Math.max(2, Math.ceil(pathLength(points) / pixelsToCells(stepInPixels)) + 1);
+  return resamplePath(points, count);
+}
+
 function brushAlongPath(points, radius) {
   const strength = new Float32Array(simulation.region.length);
   const directionX = new Float32Array(strength.length);
   const directionY = new Float32Array(strength.length);
-  const sampleCount = Math.max(2, Math.ceil(pathLength(points) / BRUSH.pathSampleStep) + 1);
-  const samples = resamplePath(points, sampleCount);
+  const samples = sampleStroke(points, BRUSH.pathSampleStep);
 
   for (let i = 0; i < samples.length; i++) {
     const before = samples[Math.max(0, i - 2)];
@@ -430,7 +418,7 @@ function brushAlongPath(points, radius) {
 }
 
 function applyDirection(points) {
-  const { strength, directionX, directionY } = brushAlongPath(points, BRUSH.directionRadius);
+  const { strength, directionX, directionY } = brushAlongPath(points, pixelsToCells(BRUSH.directionRadius));
   for (let i = 0; i < strength.length; i++) {
     const influence = strength[i];
     if (!influence) continue;
@@ -445,12 +433,10 @@ function paintWidth() {
   const held = Math.max(0, performance.now() - start);
   const amount = WIDTH_HOLD.initialAmount + held / 1000 * WIDTH_HOLD.growthPerSecond;
   // The strongest dab controls each cell, so pointer speed does not compound ink.
-  const samples = points.length < 2 ? points : resamplePath(
-    points,
-    Math.max(2, Math.ceil(pathLength(points) / BRUSH.widthSampleStep) + 1),
-  );
+  const samples = sampleStroke(points, BRUSH.widthSampleStep);
+  const radius = pixelsToCells(BRUSH.widthRadius);
   for (const point of samples) {
-    simulation.paintCells(point.x, point.y, BRUSH.widthRadius, (i, weight) => {
+    simulation.paintCells(point.x, point.y, radius, (i, weight) => {
       simulation.widthOffset[i] = Math.max(
         simulation.widthOffset[i], widthBaseline[i] + amount * weight,
       );
@@ -466,7 +452,7 @@ function finishSpacingGuide(points) {
     return;
   }
 
-  //find the distance between the midpoint of each stroke
+  // Compare the perpendicular gaps at matching points along both strokes.
   const firstGuide = resamplePath(firstSpacingGuide, BRUSH.spacingGuideSamples);
   const secondGuide = resamplePath(points, BRUSH.spacingGuideSamples);
   const lastSample = firstGuide.length - 1;
@@ -497,7 +483,7 @@ function finishSpacingGuide(points) {
     const signedGap = (tangentX * gapY - tangentY * gapX) / tangentLength;
     // Offset guides should mainly be separated across their tangent.
     if (Math.abs(signedGap) < Math.hypot(gapX, gapY) * 0.55) continue;
-    if (Math.abs(signedGap) < BRUSH.minSpacingGap) continue;
+    if (Math.abs(signedGap) < pixelsToCells(BRUSH.minSpacingGap)) continue;
     if (previousSide && Math.sign(signedGap) !== previousSide) guidesCross = true;
     previousSide = Math.sign(signedGap);
     validGaps.push(Math.abs(signedGap));
@@ -516,8 +502,8 @@ function finishSpacingGuide(points) {
   const diffusionScale = Math.max(0.22, Math.min(4, requestedScale));
   const centerLine = firstGuide.map((point, i) => interpolatePoint(point, secondGuide[i], 0.5));
   const brushRadius = Math.min(
-    BRUSH.spacingMaxRadius,
-    medianGap * BRUSH.spacingRadiusPerGap,
+    pixelsToCells(BRUSH.spacingMaxRadius),
+    medianGap / 2,
   );
   const { strength } = brushAlongPath(centerLine, brushRadius);
 
@@ -528,7 +514,7 @@ function finishSpacingGuide(points) {
   simulation.rebuildDiffusion();
   spacingGuides.push([firstSpacingGuide, points]);
   firstSpacingGuide = null;
-  const target = Math.round(pattern.period * Math.sqrt(diffusionScale) * width / GRID_COLS);
+  const target = Math.round(pattern.period * Math.sqrt(diffusionScale) * width / gridSize);
   setHint(diffusionScale === requestedScale
     ? `Spacing target about ${target} px. The pattern adjusts as it runs.`
     : `Guide gap is outside the range. Using a target of about ${target} px.`);
@@ -604,19 +590,18 @@ function setupSimulationControls() {
 
 function setupResolutionControls() {
   document.getElementById('resolution-down').addEventListener('click', () => {
-    changeSimulationScale(simulationScaleIndex - 1);
+    changeGridSize(gridSize - GRID_SIZE_STEP);
   });
   document.getElementById('resolution-up').addEventListener('click', () => {
-    changeSimulationScale(simulationScaleIndex + 1);
+    changeGridSize(gridSize + GRID_SIZE_STEP);
   });
   updateResolutionControls();
 }
 
 function updateResolutionControls() {
-  document.getElementById('resolution-value').textContent = `${SIMULATION_SCALE}x`;
-  document.getElementById('resolution-dimensions').textContent = `${GRID_COLS} x ${GRID_ROWS}`;
-  document.getElementById('resolution-down').disabled = simulationScaleIndex === 0;
-  document.getElementById('resolution-up').disabled = simulationScaleIndex === RESOLUTION_SCALES.length - 1;
+  document.getElementById('resolution-value').textContent = `${gridSize} × ${gridSize}`;
+  document.getElementById('resolution-down').disabled = gridSize <= MIN_GRID_SIZE;
+  document.getElementById('resolution-up').disabled = gridSize >= MAX_GRID_SIZE;
 }
 
 function setupSpeedControls() {
@@ -733,8 +718,8 @@ function setupKeyboardShortcuts() {
 function exportPattern() {
   if (patternDirty) renderPattern();
   const output = document.createElement('canvas');
-  output.width = GRID_COLS * 4;
-  output.height = GRID_ROWS * 4;
+  output.width = gridSize * 4;
+  output.height = gridSize * 4;
   drawArtwork(output.getContext('2d'), output.width, output.height);
   output.toBlob((blob) => {
     if (!blob) {

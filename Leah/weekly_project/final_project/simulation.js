@@ -1,4 +1,4 @@
-// Gray–Scott reaction–diffusion on a grid. The sketch edits fields on
+// This is a Gray–Scott reaction–diffusion model on a grid. The sketch edits fields on
 // this grid while the concentration buffers continue from their current state.
 class ReactionDiffusion {
   constructor(cols, rows) {

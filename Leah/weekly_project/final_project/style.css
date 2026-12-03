@@ -134,8 +134,7 @@ kbd {
 .preset-setting { gap: 8px; }
 .resolution-setting, .speed-setting { display: flex; align-items: center; gap: 6px; }
 .resolution-setting output, .speed-setting output { text-align: center; font: 13px var(--mono); }
-.resolution-setting output { min-width: 3ch; }
-.resolution-setting #resolution-dimensions { color: #56564b; font: 12px var(--mono); }
+.resolution-setting output { min-width: 11ch; }
 button:disabled { cursor: not-allowed; opacity: .45; }
 select {
   appearance: none;

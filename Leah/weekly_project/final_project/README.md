@@ -13,11 +13,13 @@ Boundary, direction, and spacing drawings are applied on release. Direction and 
 
 The **Pattern** menu selects stripes, spots, or coral-like growth for newly drawn cells and for existing cells inside the overlap.
 
-Choose the stroke and canvas colors separately or swap them. **Add image** places a locally opened image behind the pattern, with a cover crop and adjustable opacity. **Export PNG** saves the artwork at four times the current grid dimensions (4384 × 4384 pixels at 2×), including the background image and excluding the guide overlays.
+Choose the stroke and canvas colors separately or swap them. **Add image** places a locally opened image behind the pattern, with a cover crop and adjustable opacity. **Export PNG** saves the artwork at four times the current grid dimensions (4384 × 4384 pixels at the default resolution), including the background image and excluding the guide overlays.
 
 ## Resolution
 
-Use the **Resolution** −/+ controls to change the simulation from 1× to 3× in 0.5× steps. The active drawing and guides are resampled when the grid changes. Larger scales use more cells and may make the simulation run more slowly; export dimensions scale with the grid.
+The simulation uses one square `gridSize`, initially 1096 cells per side. The **Resolution** −/+ controls change it by 274 cells, from 548 to 1644, and show the actual grid dimensions. The drawing and guides are resampled when the grid changes. Larger grids may run more slowly; export dimensions scale with the grid.
+
+Brush distances in `BRUSH` are displayed pixels: direction guides have a 24 px radius, width strokes have a 20 px radius, and spacing edits have a maximum 62 px radius around the midpoint between the guides. Their influence fades smoothly toward the edge. `pixelsToCells()` converts these distances to grid cells when painting, keeping brush coverage consistent across resolutions. Stored paths and simulation fields use grid cells; there is no reference grid or brush scale.
 
 Use the **Speed** −/+ controls to adjust the number of simulation steps per frame from 1 to 12 (default 6). More steps advance the pattern faster but may make the interface less responsive, especially at higher resolutions.
 
