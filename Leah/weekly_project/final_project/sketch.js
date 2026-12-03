@@ -30,7 +30,7 @@ const PATTERNS = {
   coral: { feed: 0.0545, kill: 0.062, period: 18 },
 };
 const DIRECTIONS = {
-  boundary: 'Draw a loop to add an area. Existing cells change pattern only where the loop overlaps them.',
+  boundary: 'Draw a loop to add an area.',
   direction: 'Draw a curve for nearby stripes to follow.',
   width: 'Use the slider for overall width. Hold the mouse button or drag to increase local width; longer holds keep increasing it.',
   spacing: 'Draw two roughly parallel guides. Their gap sets the local stripe spacing.',
@@ -327,7 +327,7 @@ function finishStroke(event) {
 
   if (mode === 'boundary' && points.length >= 3 && lengthInPixels >= 12 && simulation.addBoundary(points, pattern)) {
     boundaries.push(points);
-    setHint('Growth area added. New cells use the selected pattern; existing cells change only in the overlap.');
+    setHint('Growth area added. New cells use the selected pattern.');
     patternDirty = true;
   } else if (mode === 'boundary') {
     setHint('Draw an outline with enough area for the pattern to grow.');

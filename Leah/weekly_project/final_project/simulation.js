@@ -1,4 +1,4 @@
-// This is a Gray–Scott reaction–diffusion model on a grid. The sketch edits fields on
+// Gray–Scott reaction–diffusion model on a grid.
 // this grid while the concentration buffers continue from their current state.
 class ReactionDiffusion {
   constructor(cols, rows) {
@@ -7,8 +7,8 @@ class ReactionDiffusion {
     this.stride = cols + 2; // One padded cell on each side of the stencil.
     const size = this.stride * (rows + 2);
 
-    this.a = new Float32Array(size).fill(1);
-    this.b = new Float32Array(size);
+    this.a = new Float32Array(size).fill(1);  //concentration of chemical A
+    this.b = new Float32Array(size);          //concentration of chemical B
     this.nextA = new Float32Array(size).fill(1);
     this.nextB = new Float32Array(size);
     this.region = new Uint8Array(size);
