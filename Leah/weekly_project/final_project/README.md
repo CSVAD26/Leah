@@ -314,24 +314,18 @@ In \[\`draw()\` (line 194)\](/sketch.js:194), the project runs several simulatio
 
 - Some interesting challenges/problems I ran into when developing this project:
 
-1.  Evaluate whether this tool improve illustrator’s workflow?
+1.  Evaluate whether this tool improve illustrator’s workflow
 
 <!-- -->
 
-2.  Create a series of artwork based on this style.
-
-<!-- -->
-
-3.  Product launch: See how this can be integrated with procreate / adobe photoshop
-
-<!-- -->
-
-4.  Turn 2D patterns into 3D structure generation. How can unlimited 2D pattern be expand to 3D structure? How can this be used in 3D printing?
+2.  Turn 2D patterns into 3D structure generation. How can unlimited 2D pattern be expand to 3D structure? How can this be used in 3D printing?
     1.  As surface patterns
 
     <!-- -->
 
     2.  As structural forms
+    <!-- -->
+3.  Let users reuse a pattern. This could be using lasso select to specify the area on existing pattern, samples it, and make it reusable in other regions. Possible use case would be if an illustrator may want a recurring material to look consistent across panels with different shapes and viewpoints. A useful tool needs to carry over choices such as pattern type and density across each drawing.
 
 </div>
 
