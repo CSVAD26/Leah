@@ -8,19 +8,51 @@
 
 ## Morphogenesis
 
-#### A sketch-based RD simulator tool
+#### A sketch-based drawing tool for reaction-diffusion textures.
+Extract the folder and open `index.html` in a browser.
+
 
 <figure id="433649b0-630c-8016-9f66-cb7d7e7d2a81" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image.png"><img src="Final%20Project%20-%20github%20readme/image.png" style="width:576px" /></a>
+<a href="readme-files/image.png"><img src="readme-files/image.png" style="width:576px" /></a>
 </figure>
 
 <figure id="433649b0-630c-80a7-b3e2-d2d80c463e69" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%201.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image%201.png"><img src="Final%20Project%20-%20github%20readme/image%201.png" style="width:2266px" /></a>
+<a href="readme-files/image 1.png"><img src="readme-files/image 1.pngpng" style="width:2266px" /></a>
 </figure>
 
 <figure id="433649b0-630c-80a9-af16-c13002fbfd93" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%202.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image%202.png"><img src="Final%20Project%20-%20github%20readme/image%202.png" style="width:2272px" /></a>
+<a href="readme-files/image 2.png"><img src="readme-files/image 2.png" style="width:2272px" /></a>
 </figure>
+
+## Drawing
+### The web version can be found in  <a href="url-for-the-tool">Try out the tool</a>
+1. **Boundary (1).** Draw a closed outline to add a growth area. Each loop adds to the existing region. New cells use the selected pattern preset; where the loop overlaps existing cells, only those overlapping cells are reassigned and reseeded with that preset. Other existing cells keep their pattern and concentrations. Connected areas continue to evolve together through diffusion. **Reset boundary** clears all growth areas and their local guide/width edits.
+2. **Direction (2).** Draw a curve in the growth area. Its tangent steers nearby stripes by increasing diffusion along the tangent and decreasing diffusion across it.
+3. **Width (3).** Move the slider to adjust visual stripe thickness throughout the drawing. Hold the mouse button or drag over the canvas to increase local thickness; longer holds keep increasing it without a fixed size cap. Width changes the ink threshold for drawing the concentration field. Very long holds can make the affected area appear nearly solid.
+4. **Spacing (4).** Draw a pair of roughly parallel strokes of similar length. Their median perpendicular separation sets a target center-to-center spacing near the pair. The target is approximate and limited by the grid and diffusion range. Press Escape to discard an unfinished pair.
+
+Boundary, direction, and spacing drawings are applied on release. Direction and spacing changes take simulation time to appear, especially where an established pattern must rearrange. **Show guides** displays committed strokes. **Regrow** reseeds the current growth region and retains the guides' effects. **Pause** holds the current concentrations while you adjust the appearance.
+
+The **Pattern** menu selects stripes, spots, or coral-like growth for newly drawn cells and for existing cells inside the overlap.
+
+Choose the stroke and canvas colors separately or swap them. **Add image** places a locally opened image behind the pattern, with a cover crop and adjustable opacity. **Export PNG** saves the artwork at four times the current grid dimensions (4384 × 4384 pixels at the default resolution), including the background image and excluding the guide overlays.
+
+## Resolution
+
+The simulation uses one square `gridSize`, initially 1096 cells per side. The **Resolution** −/+ controls change it by 274 cells, from 548 to 1644, and show the actual grid dimensions. The drawing and guides are resampled when the grid changes. Larger grids may run more slowly; export dimensions scale with the grid.
+
+Brush distances in `BRUSH` are displayed pixels: direction guides have a 24 px radius, width strokes have a 20 px radius, and spacing edits have a maximum 62 px radius around the midpoint between the guides. Their influence fades smoothly toward the edge. `pixelsToCells()` converts these distances to grid cells when painting, keeping brush coverage consistent across resolutions. Stored paths and simulation fields use grid cells; there is no reference grid or brush scale.
+
+Use the **Speed** −/+ controls to adjust the number of simulation steps per frame from 1 to 12 (default 6). More steps advance the pattern faster but may make the interface less responsive, especially at higher resolutions.
+
+## Source
+
+- `sketch.js` uses p5's global `setup()`, `draw()`, and `windowResized()` functions. It handles input, field painting, and rendering.
+- `simulation.js` contains the Gray–Scott step, a masked no-flux boundary, and a symmetric directional diffusion stencil.
+- `smooth.js` reuses the supplied `KalmanFilter2D` class for the pointer paths.
+- `style.css` styles the DOM controls layered over the canvas.
+- `vendor/` contains [p5.js 1.11.11](https://github.com/processing/p5.js/tree/v1.11.11) and its license.
+
 
 #### Introduction
 
@@ -68,7 +100,7 @@ Current reaction–diffusion tools already let users seed or erase parts of a ru
 - Existing tools and research
 
 <figure id="433649b0-630c-80c5-ad5a-f31f887fb117" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%203.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image%203.png"><img src="Final%20Project%20-%20github%20readme/image%203.png" style="width:2270px" /></a>
+<a href="readme-files/image 3.png"><img src="readme-files/image 3.png" style="width:2270px" /></a>
 </figure>
 
 - Gray Scott model of reaction diffusion
@@ -145,8 +177,8 @@ Local editing is made possible by storing simulation per grid cells. Each cell h
 
 #### Technical Approach
 
-<figure id="433649b0-630c-808b-9f1c-c21444db7698" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%204.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image%204.png"><img src="Final%20Project%20-%20github%20readme/image%204.png" style="width:2268px" /></a>
+<figure id="433649b0-630c-808b-9f1c-c21444db7698" class="image" data-notion-image="readme-files/image 4.png" dir="ltr">
+<a href="readme-files/image 4.png"><img src="readme-files/image 4.png" style="width:2268px" /></a>
 </figure>
 
 `ReactionDiffusion` class is how RD system is simulated. There are two chemical concentrations on the grid, and is repeatedly updated using the **Gray–Scott reaction–diffusion model**. The visible stripes, spots, and coral shapes emerge from these updates.
@@ -155,7 +187,7 @@ The fundamental idea is: **chemicals spread between neighboring cells while reac
 
 **1. Each grid cell holds two concentrations**
 
-In the \[constructor (line 4)\](/Users/kuikui/D/UCSB/Coursework/MAT236/Computationl_Art/Leah/weekly_project/final_project/simulation.js:4):
+In the simulation.js:4:
 
 - `a`: concentration of chemical A, initially `1`.
 
@@ -208,7 +240,7 @@ Sharing each connection ensures that diffusion transfers equal and opposite amou
 
 **3. Reaction changes the chemicals inside each cell**
 
-The core of \[\`step()\` (line 185)\](/Users/kuikui/D/UCSB/Coursework/MAT236/Computationl_Art/Leah/weekly_project/final_project/simulation.js:185) is:
+The core of simulation.js:185 is:
 
 ```code
 reaction = A * B * B;
@@ -274,11 +306,11 @@ In \[\`draw()\` (line 194)\](/Users/kuikui/D/UCSB/Coursework/MAT236/Computationl
 3.  ( place a image-to-be-drawn beneath the generator)
 
 <figure id="433649b0-630c-8052-b751-c31718920aec" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%205.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image%205.png"><img src="Final%20Project%20-%20github%20readme/image%205.png" style="width:584.984375px" /></a>
+<a href="readme-files/image 5.png"><img src="readme-files/image 5.png" style="width:584.984375px" /></a>
 </figure>
 
 <figure id="433649b0-630c-8081-9a01-f176cdeaab92" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%206.png" dir="ltr">
-<a href="Final%20Project%20-%20github%20readme/image%206.png"><img src="Final%20Project%20-%20github%20readme/image%206.png" style="width:584.9921875px" /></a>
+<a href="readme-files/image 6.png"><img src="readme-files/image 6.png" style="width:584.9921875px" /></a>
 </figure>
 
 #### Future Opportunities:
