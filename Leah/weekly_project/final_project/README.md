@@ -1,7 +1,4 @@
 <div class="header">
-
-# Final Project - github readme
-
 </div>
 
 <div class="page-body">
@@ -12,15 +9,15 @@
 Extract the folder and open `index.html` in a browser.
 
 
-<figure id="433649b0-630c-8016-9f66-cb7d7e7d2a81" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image.png" dir="ltr">
+<figure id="433649b0-630c-8016-9f66-cb7d7e7d2a81" class="image" data-notion-image="readme-files/image.png" dir="ltr">
 <a href="readme-files/image.png"><img src="readme-files/image.png" style="width:576px" /></a>
 </figure>
 
-<figure id="433649b0-630c-80a7-b3e2-d2d80c463e69" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%201.png" dir="ltr">
-<a href="readme-files/image 1.png"><img src="readme-files/image 1.pngpng" style="width:2266px" /></a>
+<figure id="433649b0-630c-80a7-b3e2-d2d80c463e69" class="image" data-notion-image="readme-files/image 1.png" dir="ltr">
+<a href="readme-files/image 1.png"><img src="readme-files/image 1.png" style="width:2266px" /></a>
 </figure>
 
-<figure id="433649b0-630c-80a9-af16-c13002fbfd93" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%202.png" dir="ltr">
+<figure id="433649b0-630c-80a9-af16-c13002fbfd93" class="image" data-notion-image="readme-files/image 2.png" dir="ltr">
 <a href="readme-files/image 2.png"><img src="readme-files/image 2.png" style="width:2272px" /></a>
 </figure>
 
@@ -99,7 +96,7 @@ Current reaction–diffusion tools already let users seed or erase parts of a ru
 
 - Existing tools and research
 
-<figure id="433649b0-630c-80c5-ad5a-f31f887fb117" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%203.png" dir="ltr">
+<figure id="433649b0-630c-80c5-ad5a-f31f887fb117" class="image" data-notion-image="readme-files/image 3.png" dir="ltr">
 <a href="readme-files/image 3.png"><img src="readme-files/image 3.png" style="width:2270px" /></a>
 </figure>
 
@@ -291,7 +288,7 @@ This prevents cells processed later in the loop from accidentally using already 
 
 That last distinction matters: **width changes appearance; direction and spacing change the simulation.**
 
-In \[\`draw()\` (line 194)\](/Users/kuikui/D/UCSB/Coursework/MAT236/Computationl_Art/Leah/weekly_project/final_project/sketch.js:194), the project runs several simulation steps per frame—six by default. Then `renderPattern()` converts the current **B concentration** into ink opacity, producing the artwork you see.
+In \[\`draw()\` (line 194)\](/sketch.js:194), the project runs several simulation steps per frame—six by default. Then `renderPattern()` converts the current **B concentration** into ink opacity, producing the artwork you see.
 
 #### Result:
 
@@ -305,11 +302,11 @@ In \[\`draw()\` (line 194)\](/Users/kuikui/D/UCSB/Coursework/MAT236/Computationl
 
 3.  ( place a image-to-be-drawn beneath the generator)
 
-<figure id="433649b0-630c-8052-b751-c31718920aec" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%205.png" dir="ltr">
+<figure id="433649b0-630c-8052-b751-c31718920aec" class="image" data-notion-image="readme-files/image 5.png" dir="ltr">
 <a href="readme-files/image 5.png"><img src="readme-files/image 5.png" style="width:584.984375px" /></a>
 </figure>
 
-<figure id="433649b0-630c-8081-9a01-f176cdeaab92" class="image" data-notion-image="Final%20Project%20-%20github%20readme/image%206.png" dir="ltr">
+<figure id="433649b0-630c-8081-9a01-f176cdeaab92" class="image" data-notion-image="readme-files/image 6.png" dir="ltr">
 <a href="readme-files/image 6.png"><img src="readme-files/image 6.png" style="width:584.9921875px" /></a>
 </figure>
 
