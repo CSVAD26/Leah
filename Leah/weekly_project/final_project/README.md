@@ -22,7 +22,8 @@ Extract the folder and open `index.html` in a browser.
 </figure>
 
 ## Drawing
-### The web version can be found in  <a href="url-for-the-tool">Try out the tool</a>
+### The web version can be found in  <a href="https://tzulunhuang.com/projects/morphogenesis/index.html">Try out the tool</a>
+### Project video can be found <a href ="https://vimeo.com/1254480744?share=copy&fl=sv&fe=ci">here</a>
 1. **Boundary (1).** Draw a closed outline to add a growth area. Each loop adds to the existing region. New cells use the selected pattern preset; where the loop overlaps existing cells, only those overlapping cells are reassigned and reseeded with that preset. Other existing cells keep their pattern and concentrations. Connected areas continue to evolve together through diffusion. **Reset boundary** clears all growth areas and their local guide/width edits.
 2. **Direction (2).** Draw a curve in the growth area. Its tangent steers nearby stripes by increasing diffusion along the tangent and decreasing diffusion across it.
 3. **Width (3).** Move the slider to adjust visual stripe thickness throughout the drawing. Hold the mouse button or drag over the canvas to increase local thickness; longer holds keep increasing it without a fixed size cap. Width changes the ink threshold for drawing the concentration field. Very long holds can make the affected area appear nearly solid.
@@ -48,7 +49,6 @@ Use the **Speed** −/+ controls to adjust the number of simulation steps per fr
 - `simulation.js` contains the Gray–Scott step, a masked no-flux boundary, and a symmetric directional diffusion stencil.
 - `smooth.js` reuses the supplied `KalmanFilter2D` class for the pointer paths.
 - `style.css` styles the DOM controls layered over the canvas.
-- `vendor/` contains [p5.js 1.11.11](https://github.com/processing/p5.js/tree/v1.11.11) and its license.
 
 
 #### Introduction
@@ -100,19 +100,19 @@ Current reaction–diffusion tools already let users seed or erase parts of a ru
 <a href="readme-files/image 3.png"><img src="readme-files/image 3.png" style="width:2270px" /></a>
 </figure>
 
-- Gray Scott model of reaction diffusion
+- <a href="https://itp.uni-frankfurt.de/~gros/StudentProjects/Projects_2020/projekt_schulz_kaefer/">Gray Scott model of reaction diffusion</a>
 
 <!-- -->
 
-- John E Pearson, Complex patterns in a simple system
+- <a href="https://www.researchgate.net/publication/6011915_Complex_Patterns_in_a_Simple_System">John E Pearson, Complex patterns in a simple system</a>
 
 <!-- -->
 
-- Karl Sim’s RD tool let users to seed and erase patterns through drawing on top of the simulation, and properties such as scale and orientation through slider bars.
+- <a href="https://www.karlsims.com/rdtool.html">Karl Sim’s RD tool</a> let users to seed and erase patterns through drawing on top of the simulation, and properties such as scale and orientation through slider bars.
 
 <!-- -->
 
-- Phann & Grimms, **Sketching Reaction-Diffusion Texture** (2006) Their system already let users define patterns with sketching forms and growth direction.
+- <a href="https://web.engr.oregonstate.edu/~grimmc/content/papers/sbim2006rd/sbim2006rd.pdf">Phann & Grimms, **Sketching Reaction-Diffusion Texture** (2006)</a> Their system already let users define patterns with sketching forms and growth direction.
 
 In current RD systems, manipulation often control over the whole simulation, such as cell size, stroke width, and growing direction. These works focus on growing simulation for the whole canvas, and did not provide regional edits. To be more specific, existing systems fall short on letting users to make regional edits based on free-hand sketching, and users having to refresh the whole canvas if they intend to change the pattern. It is somewhat difficult to include this pattern generation system to illustrator’s workflow due to lack of fine-control. As a result, I found it worth developing a system that enables users to revise on existing pattern with freehand manipulation, while preserving the surrounding composition.
 
